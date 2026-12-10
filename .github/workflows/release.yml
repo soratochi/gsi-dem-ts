@@ -73,10 +73,30 @@ jobs:
       - name: Dry-run npm pack
         run: npm pack --dry-run
 
+      - name: Check whether this version is already on npm
+        id: npm-check
+        run: |
+          NAME="$(node -p 'require("./package.json").name')"
+          VERSION="$(node -p 'require("./package.json").version')"
+          # Exit 1 (E404) means the package does not exist yet; empty output means this version is not published.
+          PUBLISHED="$(npm view "${NAME}@${VERSION}" version 2>/dev/null || true)"
+          if [ "${PUBLISHED}" = "${VERSION}" ]; then
+            echo "${NAME}@${VERSION} is already published; skipping npm publish."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to npm with provenance (OIDC Trusted Publishing)
+        if: steps.npm-check.outputs.published != 'true'
         run: npm publish --provenance
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "GitHub Release ${GITHUB_REF_NAME} already exists; skipping."
+          else
+            gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
+          fi
