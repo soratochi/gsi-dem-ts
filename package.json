@@ -1,6 +1,6 @@
 {
   "name": "gsi-dem-ts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency TypeScript library for decoding Geospatial Information Authority of Japan (GSI) PNG DEM elevation tiles.",
   "author": "soratochi",
   "license": "MIT",

@@ -101,10 +101,35 @@ describe("createGsiDemClient", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("tries dem5c_png (z15) before dem_png (z14) by default", async () => {
+    const fetchMock = vi.fn<FetchLike>(async (url) => {
+      if (url.includes("/dem5c_png/15/")) return makeOkResponse("elev-7.25");
+      if (url.includes("/dem_png/")) return makeOkResponse("elev-99.00");
+      return makeStatusResponse(404, "Not Found");
+    });
+
+    const decodePng: PngDecoder = async (buffer) => {
+      const tag = new TextDecoder().decode(buffer);
+      // 7.25m => x = 725 = 0x0002D5 => (0, 2, 213)
+      if (tag === "elev-7.25") return createUniformTile(0, 2, 213);
+      // 99.00m => x = 9900 = 0x0026AC => (0, 38, 172)
+      return createUniformTile(0, 38, 172);
+    };
+
+    const client = createGsiDemClient({ fetch: fetchMock, decodePng });
+    const result = await client.getElevation([139.767125, 35.681236]);
+    expect(result.elevation).toBe(7.25);
+    expect(result.source).toEqual({ dataset: "dem5c_png", zoom: 15 });
+
+    const requestedDatasets = fetchMock.mock.calls.map(([url]) => url.split("/").at(-4));
+    expect(requestedDatasets).toEqual(["dem5a_png", "dem5b_png", "dem5c_png"]);
+  });
+
   it("falls back when pixel is no-data (128,0,0) or transparent", async () => {
     const fetchMock = vi.fn<FetchLike>(async (url) => {
       if (url.includes("/dem5a_png/")) return makeOkResponse("nodata");
       if (url.includes("/dem5b_png/")) return makeOkResponse("transparent");
+      if (url.includes("/dem5c_png/")) return makeOkResponse("nodata");
       if (url.includes("/dem_png/")) return makeOkResponse("elev-5.00");
       return makeStatusResponse(404, "Not Found");
     });

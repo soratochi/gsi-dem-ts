@@ -30,6 +30,7 @@ export const DEFAULT_TIMEOUT_MS = 15_000;
 export const DEFAULT_DEM_SOURCES: readonly DemSource[] = [
   { dataset: "dem5a_png", zoom: 15 },
   { dataset: "dem5b_png", zoom: 15 },
+  { dataset: "dem5c_png", zoom: 15 },
   { dataset: "dem_png", zoom: 14 },
 ];
 

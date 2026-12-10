@@ -16,7 +16,7 @@ npm install gsi-dem-ts
 ## 特徴・デフォルト仕様
 
 - **ランタイム依存ゼロ**: ブラウザ標準APIのみで動作（既定ブラウザデコーダ `decodePngInBrowser` は不透明な地理院PNGタイルを対象とし、`premultiplyAlpha: "none"`, `colorSpaceConversion: "none"` で読み取ります）
-- **自動フォールバック**: デフォルトで最大3ソースを順次照会（`dem5a_png` z15 → `dem5b_png` z15 → `dem_png` z14）
+- **自動フォールバック**: デフォルトで最大4ソースを順次照会（`dem5a_png` z15 → `dem5b_png` z15 → `dem5c_png` z15 → `dem_png` z14）
 - **キャッシュ・並列制御（クライアント単位）**:
   - `maxCacheEntries: 128`（LRUメモリキャッシュ、`404` 結果もキャッシュ）
   - `maxConcurrency: 4`（同時fetch数上限）
