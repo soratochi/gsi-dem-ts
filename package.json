@@ -49,7 +49,10 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "privacy:pack": "node .github/privacy/guard.mjs pack",
+    "prepublishOnly": "node .github/privacy/guard.mjs publish && npm run build && npm run privacy:pack",
+    "postpublish": "node .github/privacy/guard.mjs public"
   },
   "dependencies": {},
   "devDependencies": {
