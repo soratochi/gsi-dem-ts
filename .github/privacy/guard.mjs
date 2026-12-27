@@ -251,7 +251,7 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 async function auditPublic(pkg) {
   const url =
     "https://registry.npmjs.org/" +
-    pkg.name.replace("/", "%2f") +
+    pkg.name.replaceAll("/", "%2f") +
     "/" +
     pkg.version;
   for (let i = 0; i < 24; i++) {

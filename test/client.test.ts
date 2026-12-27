@@ -629,4 +629,20 @@ describe("createGsiDemClient", () => {
     expect(drawImageMock).toHaveBeenCalledTimes(1);
     expect(closeMock).toHaveBeenCalledTimes(1);
   });
+
+  it("trims trailing slashes from baseUrl", async () => {
+    const fetchMock = vi.fn<FetchLike>(async () => makeOkResponse("ok"));
+    const decodePng: PngDecoder = async () => createUniformTile(0, 0, 100);
+    const client = createGsiDemClient({
+      baseUrl: "https://example.com/tiles///",
+      sources: [{ dataset: "dem_png", zoom: 14 }],
+      fetch: fetchMock,
+      decodePng,
+    });
+
+    await client.getElevation([139.767125, 35.681236]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const requestedUrl = fetchMock.mock.calls[0]?.[0];
+    expect(requestedUrl).toMatch(/^https:\/\/example\.com\/tiles\/dem_png\/14\/\d+\/\d+\.png$/);
+  });
 });
