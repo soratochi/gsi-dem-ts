@@ -130,9 +130,17 @@ async function withTimeout<T>(
   }
 }
 
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) {
+    end -= 1;
+  }
+  return end === value.length ? value : value.slice(0, end);
+}
+
 export function createGsiDemClient(options: GsiDemClientOptions = {}): GsiDemClient {
   const sources = options.sources ?? DEFAULT_DEM_SOURCES;
-  const baseUrl = (options.baseUrl ?? DEFAULT_GSI_BASE_URL).replace(/\/+$/, "");
+  const baseUrl = trimTrailingSlashes(options.baseUrl ?? DEFAULT_GSI_BASE_URL);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
