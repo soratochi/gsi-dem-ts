@@ -29,7 +29,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.14.0"
+          node-version: "22.x"
           cache: npm
 
       - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
@@ -37,8 +37,8 @@ jobs:
           npm install -g "npm@^11.5.1"
           node -e '
             const [maj, min, pat] = process.versions.node.split(".").map(Number);
-            if (maj < 22 || (maj === 22 && min < 14)) {
-              throw new Error(`Node.js >= 22.14.0 required, got ${process.versions.node}`);
+            if (maj < 22 || (maj === 22 && min < 18)) {
+              throw new Error(`Node.js >= 22.18.0 required, got ${process.versions.node}`);
             }
           '
           node -e '
